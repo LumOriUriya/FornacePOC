@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta name="theme-color" content="#1C1917" />
+  <title>FORNACE</title>
+  <meta name="description" content="" />
+  <meta property="og:title" content="FORNACE" />
+  <meta property="og:image" content="img/og.jpg" />
+  <script>
+    // language: ?lang= → saved choice → browser languages → English; direction, motion and the display-font preload follow
+    (function () {
+      var L = ["he", "en", "ru", "ar"], h = document.documentElement;
+      var q = new URLSearchParams(location.search).get("lang"), s = null, m = null;
+      try { s = localStorage.getItem("siteLang"); m = localStorage.getItem("siteMotion"); } catch (e) {}
+      var nav = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ""])
+        .map(function (x) { x = String(x).slice(0, 2).toLowerCase(); return x === "iw" ? "he" : x; })
+        .filter(function (x) { return L.indexOf(x) >= 0; })[0];
+      var l = [q, s, nav, "en"].filter(function (x) { return L.indexOf(x) >= 0; })[0];
+      if (q && L.indexOf(q) >= 0) try { localStorage.setItem("siteLang", q); } catch (e) {}
+      h.lang = l; h.dir = (l === "he" || l === "ar") ? "rtl" : "ltr";
+      h.dataset.motion = m || (matchMedia("(prefers-reduced-motion: reduce)").matches ? "off" : "on");
+      var f = { he: "Rubik-800-hebrew", ar: "NotoKufiArabic-800-arabic", ru: "Rubik-800-cyrillic", en: "ArchivoBlack-400-latin" }[l];
+      var k = document.createElement("link"); k.rel = "preload"; k.as = "font"; k.type = "font/woff2"; k.crossOrigin = "anonymous"; k.href = "fonts/" + f + ".woff2";
+      document.head.appendChild(k);
+    })();
+  </script>
+  <link rel="preload" as="image" href="img/pz1-900.webp" imagesrcset="img/pz1-900.webp 900w, img/pz1-1780.webp 1780w" imagesizes="(max-width: 860px) 96vw, min(86vh, 50vw)" fetchpriority="high" />
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="fonts/fonts.css?v=20261218a" />
+  <link rel="stylesheet" href="styles.css?v=20261218a" />
+</head>
+<body>
+  <a class="skip" href="#main" data-t="skip">Skip to content</a>
+
+  <header class="hdr" id="hdr">
+    <a class="mark" href="#main" lang="en" dir="ltr">FORNACE</a>
+    <nav class="nav" id="nav" data-ta="aria-label:mainNav" aria-label="Main">
+      <a href="#oven" data-t="navOven">The oven</a>
+      <a href="#rest" data-t="navMenu">Menu</a>
+      <a href="#order" data-t="navOrder">Pickup</a>
+      <a class="nav-signin" href="admin.html" data-t="signin">Sign in</a>
+    </nav>
+    <div class="hdr-end">
+      <label class="sr-only" for="langTop" data-t="langLabel">Language</label>
+      <select class="lang" id="langTop"></select>
+      <a class="signin" href="admin.html" data-t="signin">Sign in</a>
+      <button class="cart-btn" id="cartTop" type="button" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 8h14l-1.3 11.2a2 2 0 0 1-2 1.8H8.3a2 2 0 0 1-2-1.8L5 8Zm3 0V7a4 4 0 0 1 8 0v1" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+        <span class="cart-n" id="cartTopN">0</span>
+      </button>
+      <button class="burger" id="burger" type="button" aria-expanded="false" aria-controls="nav" data-ta="aria-label:menu" aria-label="Menu"><i></i><i></i></button>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <!-- THE SWITCHER: four pizzas on one walnut board -->
+    <section class="hero" id="hero" aria-labelledby="heroH">
+      <h1 class="sr-only" id="heroH"><span lang="en" dir="ltr">FORNACE</span>, <span data-t="heroH"></span></h1>
+      <div class="hero-grid">
+        <div class="hero-stage" id="stage" role="group" data-ta="aria-label:switcher" aria-describedby="liveName" tabindex="0">
+          <div class="plate" id="plate">
+            <i class="plate-shadow" aria-hidden="true"></i>
+            <img class="board" src="img/board-1000.webp" srcset="img/board-1000.webp 1000w, img/board-1970.webp 1970w" sizes="(max-width: 860px) 96vw, min(86vh, 50vw)" alt="" width="1970" height="1970" decoding="async" />
+            <div class="spin" id="spinA"><img id="imgA" src="img/pz1-900.webp" srcset="img/pz1-900.webp 900w, img/pz1-1780.webp 1780w" sizes="(max-width: 860px) 96vw, min(86vh, 50vw)" alt="" width="1780" height="1780" fetchpriority="high" decoding="async" /></div>
+            <div class="spin under" id="spinB"><img id="imgB" alt="" width="1780" height="1780" decoding="async" /></div>
+          </div>
+          <button class="chip" id="detailsBtn" type="button" aria-haspopup="dialog"><span data-t="details">Pizza details</span></button>
+          <p class="swipe" aria-hidden="true" data-t="swipe"></p>
+        </div>
+        <div class="hero-text">
+          <p class="kicker" data-t="kicker"></p>
+          <h2 class="pz-name" id="pzName"></h2>
+          <p class="pz-ing" id="pzIng"></p>
+          <p class="pz-price"><bdi id="pzPrice"></bdi></p>
+          <div class="hero-actions">
+            <button class="pill" id="addBtn" type="button"><span data-t="add">Add to order</span></button>
+          </div>
+          <div class="ctrls">
+            <button class="arrow prev" id="prevBtn" type="button" data-ta="aria-label:prev"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button>
+            <ul class="dots" id="dots"></ul>
+            <button class="arrow next" id="nextBtn" type="button" data-ta="aria-label:next"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button>
+          </div>
+        </div>
+      </div>
+      <p class="sr-only" id="liveName" aria-live="polite" aria-atomic="true"></p>
+    </section>
+
+    <!-- THE OVEN: k1 scrubbed by scroll (p5 still under reduced motion) -->
+    <section class="oven" id="oven" aria-labelledby="ovenH">
+      <div class="oven-stage" id="ovenStage">
+        <div class="oven-vis" aria-hidden="true">
+          <picture class="oven-still on" id="ovenStill">
+            <source media="(max-width: 860px)" srcset="img/oven-m800.webp 800w, img/oven-m1440.webp 1440w" sizes="100vw" />
+            <img src="img/oven-1920.webp" srcset="img/oven-1920.webp 1920w, img/oven-3840.webp 3840w" sizes="100vw" alt="" width="3840" height="2160" loading="lazy" decoding="async" />
+          </picture>
+          <canvas class="oven-cv" id="ovenCv"></canvas>
+          <i class="oven-grad"></i>
+          <span class="oven-load" id="ovenLoad"><i id="ovenLoadBar"></i></span>
+        </div>
+        <p class="fuoco" aria-hidden="true" lang="it" dir="ltr">FUOCO</p>
+        <div class="oven-text">
+          <h2 id="ovenH" data-t="ovenH"></h2>
+          <p class="lead" data-t="ovenP"></p>
+          <ol class="facts" id="facts">
+            <li data-k="1"><span class="fn" aria-hidden="true">1</span><div><h3 data-t="f1"></h3><p data-t="f1p"></p></div></li>
+            <li data-k="2"><span class="fn" aria-hidden="true">2</span><div><h3 data-t="f2"></h3><p data-t="f2p"></p></div></li>
+            <li data-k="3"><span class="fn" aria-hidden="true">3</span><div><h3 data-t="f3"></h3><p data-t="f3p"></p></div></li>
+          </ol>
+          <p class="sr-only" data-t="ovenAlt"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- THE REST OF THE MENU: type only -->
+    <section class="rest" id="rest" aria-labelledby="restH">
+      <div class="wrap">
+        <div class="sec-head">
+          <h2 id="restH" data-t="restH"></h2>
+          <p class="lead" data-t="restP"></p>
+        </div>
+        <div class="rest-cols">
+          <div><h3 data-t="antipasti"></h3><ul class="dishes" id="mAnti"></ul></div>
+          <div><h3 data-t="dolci"></h3><ul class="dishes" id="mDolci"></ul></div>
+        </div>
+        <p class="vat" data-t="vat"></p>
+      </div>
+    </section>
+
+    <!-- PICKUP ORDER -->
+    <section class="order" id="order" aria-labelledby="orderH">
+      <div class="wrap order-grid">
+        <div class="order-side">
+          <h2 id="orderH" data-t="orderH"></h2>
+          <p class="lead" data-t="orderP"></p>
+          <div class="summary" id="summary">
+            <h3 data-t="summaryH"></h3>
+            <ul id="sumList"></ul>
+            <p class="sum-total"><span data-t="total"></span> <bdi id="sumTotal"></bdi></p>
+            <button class="linkbtn" id="editOrder" type="button" data-t="editOrder"></button>
+          </div>
+        </div>
+        <form class="form" id="form" novalidate>
+          <div class="f half">
+            <label for="fName" data-t="fName"></label>
+            <input id="fName" name="name" autocomplete="name" required maxlength="120" aria-describedby="eName" />
+            <p class="err" id="eName"></p>
+          </div>
+          <div class="f half">
+            <label for="fEmail" data-t="fEmail"></label>
+            <input id="fEmail" name="email" type="email" autocomplete="email" required maxlength="200" dir="ltr" aria-describedby="eEmail" />
+            <p class="err" id="eEmail"></p>
+          </div>
+          <div class="f">
+            <label for="fTime" data-t="fTime"></label>
+            <select id="fTime" name="pickup_time" dir="ltr"></select>
+          </div>
+          <div class="f">
+            <label for="fNote" data-t="fNote"></label>
+            <textarea id="fNote" name="note" rows="3" maxlength="1000"></textarea>
+          </div>
+          <div class="f check">
+            <input id="fConsent" name="consent" type="checkbox" required aria-describedby="eConsent" />
+            <label for="fConsent" id="consentLabel"></label>
+            <p class="err" id="eConsent"></p>
+          </div>
+          <button class="pill" id="fSend" type="submit" data-t="fSend"></button>
+          <p class="status" id="fStatus" role="status" aria-live="polite"></p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="ftr">
+    <div class="wrap ftr-grid">
+      <p class="mark" lang="en" dir="ltr">FORNACE</p>
+      <div class="ftr-hours">
+        <p class="ftr-h" data-t="hoursH"></p>
+        <p><span data-t="hours"></span> <bdi>18:00–23:00</bdi></p>
+        <p data-t="city"></p>
+      </div>
+      <ul class="ftr-links">
+        <li><a href="accessibility.html" data-t="a11yLink"></a></li>
+        <li><a href="privacy.html" data-t="privLink"></a></li>
+        <li><a href="admin.html" data-t="signin"></a></li>
+        <li><button class="linkbtn" id="motionBtn" type="button"></button></li>
+      </ul>
+      <div class="ftr-lang">
+        <label for="langFoot" data-t="langLabel"></label>
+        <select class="lang" id="langFoot"></select>
+      </div>
+      <p class="ftr-demo"><span data-t="ftDemo"></span>. <span data-t="ftFict"></span></p>
+    </div>
+    <!-- the order collapsed to a pill (shown while the drawer is closed and the order has items) -->
+    <button class="mini" id="mini" type="button" aria-haspopup="dialog" hidden>
+      <span data-t="orderTitle"></span> <span class="mini-n" id="miniN">0</span>
+    </button>
+  </footer>
+
+  <!-- ORDER DRAWER -->
+  <dialog class="drawer" id="drawer" aria-labelledby="drawerH">
+    <div class="drawer-in">
+      <div class="drawer-head">
+        <h2 id="drawerH" data-t="orderTitle"></h2>
+        <button class="x" id="drawerClose" type="button" data-ta="aria-label:close"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="1.8"/></svg></button>
+      </div>
+      <ul class="lines" id="lines"></ul>
+      <p class="empty" id="empty" data-t="empty"></p>
+      <div class="drawer-foot">
+        <p class="d-total"><span data-t="total"></span> <bdi id="dTotal"></bdi></p>
+        <button class="pill wide" id="checkout" type="button" data-t="checkout"></button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- PIZZA DETAILS -->
+  <dialog class="pdlg" id="pdlg" aria-labelledby="pdTitle">
+    <div class="pd-grid">
+      <div class="pd-img"><img id="pdImg" alt="" width="1780" height="1780" decoding="async" /></div>
+      <div class="pd-body">
+        <h2 class="pd-title" id="pdTitle"></h2>
+        <p class="pd-desc" id="pdDesc"></p>
+        <h3 data-t="ingredientsL"></h3>
+        <p id="pdIng"></p>
+        <h3 data-t="allergensL"></h3>
+        <p data-t="allergens"></p>
+        <div class="pd-foot">
+          <p class="pd-price"><bdi id="pdPrice"></bdi></p>
+          <button class="pill" id="pdAdd" type="button" data-t="add"></button>
+        </div>
+      </div>
+      <button class="x pd-x" id="pdClose" type="button" data-ta="aria-label:close"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="1.8"/></svg></button>
+    </div>
+  </dialog>
+  <p class="sr-only" id="liveCart" aria-live="polite"></p>
+
+  <script src="data.js?v=20261218a"></script>
+  <script src="i18n.js?v=20261218a"></script>
+  <script src="app.js?v=20261218a"></script>
+  <script src="oven.js?v=20261218a"></script>
+</body>
+</html>
