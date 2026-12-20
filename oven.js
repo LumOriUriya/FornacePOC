@@ -1,6 +1,6 @@
 // The oven: k1 (121 frames in atlases of 8) scrubbed by scroll through a 200vh section.
-// Never frozen: the start hold plays a living AI video loop of the p5 shot (film/l0-*), the end hold plays the last
-// 2 s of k1 ping-ponged (film/l1-*); the 4K still is the poster under the loop. Between the holds the playhead
+// Never frozen: the start hold plays a living AI video loop of the p5 shot (film/l0-*), the end hold a AI video loop of
+// k1's last frame (film/l1-*; both first = last frame: flames, rising sparks, steam); the 4K still is the poster under the loop. Between the holds the playhead
 // glides toward the scroll target (time-based easing), so a wheel notch never jumps. All atlas blobs are fetched
 // ahead; createImageBitmap decodes -2..+3 around the playhead in the scroll direction. Motion off: the still and
 // the three facts, no scrubbing, no loops.
