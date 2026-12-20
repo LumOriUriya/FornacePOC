@@ -84,6 +84,13 @@ bdi { unicode-bidi: isolate; }
 @keyframes idleTurn { to { transform: rotate(360deg); } }
 html[data-motion="on"] .plate .board, html[data-motion="on"] .spin img { animation: idleTurn 90s linear infinite; }
 .spin img:not([src]) { visibility: hidden; }
+/* living pizza (2026-12-20): a AI video loop of the whole board, the board's size (1970/1780 of the disc), round mask, fades in once it plays */
+.pzv { position: absolute; width: 110.68%; height: 110.68%; left: -5.34%; top: -5.34%; max-width: none; border-radius: 50%; object-fit: cover; pointer-events: none;
+  -webkit-mask-image: radial-gradient(closest-side, #000 95.5%, transparent 100%); mask-image: radial-gradient(closest-side, #000 95.5%, transparent 100%);
+  opacity: 0; transition: opacity .5s var(--ease); }
+.pzv.on { opacity: 1; }
+html[data-motion="on"] .spin .pzv { animation: idleTurn 90s linear infinite; }
+html[data-motion="off"] .pzv { display: none; }
 .spin.under { z-index: 0; } .spin:not(.under) { z-index: 1; }
 .chip { position: absolute; inset-block-end: 9%; inset-inline-start: 2%; z-index: 3; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px;
   border-radius: 999px; border: 1px solid color-mix(in srgb, var(--accent) 60%, transparent); background: rgba(28, 25, 23, .82); color: var(--flour); font-size: 15px;

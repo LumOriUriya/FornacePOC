@@ -42,6 +42,19 @@
   const spinA = $("spinA"), spinB = $("spinB");
   let top = spinA, under = spinB;            // top = the pizza on show
   function setImg(img, p) { img.srcset = `${src(p, 900)} 900w, ${src(p, 1780)} 1780w`; img.sizes = SIZES; img.src = src(p, 900); img.alt = ""; }
+  // living pizza: each disc layer carries a AI video loop of its pizza (film/pzN-d|m.mp4), shown only once it plays, never with motion off
+  const phone = matchMedia("(max-width: 860px)");
+  const vsrc = (p) => `film/pz${p.img || 1}-${phone.matches ? "m" : "d"}.mp4`;
+  function setVid(layer, p) {
+    const v = layer.querySelector("video"); if (!v) return;
+    v.classList.remove("on");
+    if (!motionOn()) { v.pause(); v.removeAttribute("src"); v.load(); return; }
+    const s = vsrc(p);
+    if (v.getAttribute("src") !== s) { v.src = s; v.preload = "auto"; }
+    v.muted = true; v.currentTime = 0;
+    const pl = v.play(); if (pl) pl.catch(() => {});
+  }
+  document.querySelectorAll(".pzv").forEach((v) => v.addEventListener("playing", () => v.classList.add("on")));
   function renderText(p, animate) {
     const nm = $("pzName"), r = I.pick(p.name);
     nm.innerHTML = `<span${r.l !== I.lang ? ` lang="${r.l}" dir="ltr"` : ""}>${esc(r.v)}</span>`;
@@ -75,7 +88,7 @@
     dir = dir || (i > cur ? 1 : -1);
     cur = i; const p = list[cur];
     const inImg = under.querySelector("img");
-    setImg(inImg, p);
+    setImg(inImg, p); setVid(under, p);
     const run = () => {
       const D = 620, ease = "cubic-bezier(0.23, 1, 0.32, 1)";
       const rot = (I.rtl ? -1 : 1) * dir;
@@ -95,6 +108,7 @@
         top.classList.add("under"); under.classList.remove("under");
         top.style.opacity = "0"; under.style.opacity = "1";
         [top, under] = [under, top];
+        const ov = under.querySelector("video"); if (ov) { ov.pause(); ov.classList.remove("on"); }
         busy = null;
       };
     };
@@ -124,9 +138,13 @@
   function initSwitcher() {
     list = pizzas(); if (cur >= list.length) cur = 0;
     renderDots(); setImg(top.querySelector("img"), list[cur]); renderText(list[cur], false);
+    setVid(top, list[cur]);
     $("liveName").textContent = "";
   }
   initSwitcher();
+  document.addEventListener("motionchange", () => setVid(top, list[cur]));
+  // play only while the hero is on screen
+  new IntersectionObserver((es) => es.forEach((e) => { const v = top.querySelector("video"); if (!v || !motionOn()) return; e.isIntersecting ? v.play().catch(() => {}) : v.pause(); })).observe($("stage"));
   // warm the other pizzas once the page has loaded (decoded, so a switch never flashes)
   window.addEventListener("load", () => setTimeout(() => list.forEach((p) => { const im = new Image(); im.sizes = SIZES; im.srcset = `${src(p, 900)} 900w, ${src(p, 1780)} 1780w`; im.src = src(p, 900); im.decode && im.decode().catch(() => {}); }), 300));
 
