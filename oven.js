@@ -1,16 +1,20 @@
 // The oven: k1 (121 frames in atlases of 8) scrubbed by scroll through a 200vh section.
-// Hold at the start = the 4K p5 still; the facts light up in order. Atlases are decoded with createImageBitmap,
-// only +-2 around the playhead. Motion off: the still and the three facts, no scrubbing.
+// Never frozen: the start hold plays a living AI video loop of the p5 shot (film/l0-*), the end hold plays the last
+// 2 s of k1 ping-ponged (film/l1-*); the 4K still is the poster under the loop. Between the holds the playhead
+// glides toward the scroll target (time-based easing), so a wheel notch never jumps. All atlas blobs are fetched
+// ahead; createImageBitmap decodes -2..+3 around the playhead in the scroll direction. Motion off: the still and
+// the three facts, no scrubbing, no loops.
 (function () {
   const html = document.documentElement, $ = (id) => document.getElementById(id);
   const O = window.OVEN, sec = $("oven"), cv = $("ovenCv"), ctx = cv.getContext("2d"), still = $("ovenStill");
   const facts = [...document.querySelectorAll("#facts li")];
+  const loops = [$("ovenL0"), $("ovenL1")];
   const N = O.frames, NA = Math.ceil(N / O.per);
   const ss = (a, b, x) => { const u = Math.min(1, Math.max(0, (x - a) / (b - a))); return u * u * (3 - 2 * u); };
   const phone = () => matchMedia("(max-width: 860px)").matches;
   let set = phone() ? "m" : "d";
   const bmp = new Map(), pending = new Map(), blobs = new Map();
-  let started = false, lastDrawn = -1, want = 0, loaded = 0;
+  let started = false, lastDrawn = -1, want = 0, loaded = 0, target = 0, cur = 0, dir = 1, lastT = 0;
 
   function url(a) { return `film/${set}/k1_a${String(a).padStart(2, "0")}.webp`; }
   async function fetchBlob(a, tries = 3) {
@@ -36,9 +40,30 @@
     if (p >= 1) $("ovenLoad").classList.add("done");
   }
   function around(a) {
-    for (let d = 0; d <= 2; d++) { decode(a + d); decode(a - d); }
-    for (const [k, im] of bmp) { const ai = +k.slice(1); if (k[0] !== set || Math.abs(ai - a) > 3) { im.close && im.close(); bmp.delete(k); } }
+    decode(a);
+    for (let d = 1; d <= 3; d++) { decode(a + d * dir); if (d <= 2) decode(a - d * dir); }
+    for (const [k, im] of bmp) { const ai = +k.slice(1); if (k[0] !== set || Math.abs(ai - a) > 4) { im.close && im.close(); bmp.delete(k); } }
   }
+  // the living loops: src per screen set, play only while shown, crossfade in once a frame is ready
+  function loopSrc(v, i) {
+    const u = `film/l${i}-${set}.mp4`;
+    if (v.dataset.src !== u) { v.dataset.src = u; v.src = u; v.load(); }
+  }
+  function showLoop(i, on) {
+    const v = loops[i];
+    if (on) {
+      if (!started) return;
+      loopSrc(v, i);
+      if (!v._in) { v._in = true; if (i === 1 && v.readyState >= 1) v.currentTime = 0; }  // the end loop starts on k1's last frame
+      if (v.paused) { const pr = v.play(); pr && pr.catch(() => {}); }
+      v.classList.toggle("on", v.readyState >= 2);
+    } else if (v._in || !v.paused) {
+      v._in = false;
+      v.classList.remove("on");
+      setTimeout(() => { if (!v.classList.contains("on")) v.pause(); }, 400);
+    }
+  }
+  loops.forEach((v, i) => v.addEventListener("playing", () => { if (v.dataset.want === "1") v.classList.add("on"); }));
   function size() {
     const r = cv.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
     const w = Math.round(r.width * dpr), h = Math.round(r.height * dpr);
@@ -68,16 +93,32 @@
     return range > 0 ? Math.min(1, Math.max(0, -r.top / range)) : 0;
   }
   let raf = 0;
-  function tick() {
+  function tick(t) {
     raf = 0;
-    if (html.dataset.motion === "off") { still.classList.add("on"); facts.forEach((f) => f.classList.add("on")); return; }
+    if (html.dataset.motion === "off") {
+      still.classList.add("on"); facts.forEach((f) => f.classList.add("on"));
+      loops.forEach((v) => { v.dataset.want = "0"; v.classList.remove("on"); v.pause(); });
+      return;
+    }
     const p = prog();
-    want = Math.round(ss(0.1, 0.92, p) * (N - 1));
+    target = ss(0.1, 0.92, p) * (N - 1);
+    // glide: ease the playhead toward the scroll target over ~140 ms, whatever the frame rate
+    const dt = lastT ? Math.min(64, t - lastT) : 16; lastT = t;
+    const d = target - cur;
+    if (Math.abs(d) < 0.35) cur = target; else { cur += d * (1 - Math.exp(-dt / 140)); dir = d > 0 ? 1 : -1; }
+    // the hand stopped mid-film: the playhead breathes +-2.5 frames around the scroll target, so the scene never freezes
+    const mid = started && cur === target && target > 3 && target < N - 4;
+    want = Math.round(mid ? target + 2.5 * Math.sin(t / 700) : cur);
     if (started) around(Math.floor(want / O.per));
-    // hold at the start: the 4K still is on screen; it fades to the canvas once the scrub begins
-    still.classList.toggle("on", p < 0.1 || !frameFor(want));
+    const atStart = want === 0 && p < 0.1, atEnd = want === N - 1 && p >= 0.92;
+    loops[0].dataset.want = atStart ? "1" : "0"; loops[1].dataset.want = atEnd ? "1" : "0";
+    showLoop(0, atStart); showLoop(1, atEnd);
+    // the 4K still is the poster under the start loop; it fades to the canvas once the scrub begins
+    still.classList.toggle("on", atStart || !frameFor(want));
     facts.forEach((f, i) => f.classList.toggle("on", p >= [0.02, 0.4, 0.72][i]));
     draw(false);
+    // keep gliding (and keep the loop state fresh) while the playhead is still moving
+    if (cur !== target || mid || (started && !loops.every((v) => (v.dataset.want === "1") === v.classList.contains("on")))) req();
   }
   const req = () => { if (!raf) raf = requestAnimationFrame(tick); };
   window.addEventListener("scroll", req, { passive: true });
@@ -87,6 +128,9 @@
   function start() {
     if (started) return; started = true; size();
     decode(0); decode(1); req();
+    // fetch every atlas blob ahead (cheap); bitmaps are decoded only near the playhead
+    (async () => { for (let a = 0; a < NA; a++) await fetchBlob(a); })();
+    loops.forEach((v, i) => { v.addEventListener("canplay", req); loopSrc(v, i); v.preload = "auto"; });
   }
   window.addEventListener("load", () => {
     const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); start(); } }, { rootMargin: "150% 0px" });
@@ -95,5 +139,6 @@
     const img = still.querySelector("img"); img.loading = "eager"; img.decode && img.decode().catch(() => {});
   });
   size(); req();
-  window.FORNACE_OVEN = { ready: (f) => !!bmp.get(set + Math.floor(f / O.per)), want: () => want, drawn: () => lastDrawn };
+  window.FORNACE_OVEN = { ready: (f) => !!bmp.get(set + Math.floor(f / O.per)), want: () => want, drawn: () => lastDrawn,
+    loop: () => loops.findIndex((v) => v.classList.contains("on") && !v.paused) };
 })();

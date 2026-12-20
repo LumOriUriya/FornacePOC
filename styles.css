@@ -80,6 +80,9 @@ bdi { unicode-bidi: isolate; }
 /* the rotating disc is 1780/1970 of the board image and shares its centre */
 .spin { position: absolute; inset: 4.822%; will-change: transform, opacity; }
 .spin img { width: 100%; height: 100%; }
+/* the hero never stands still: the board and the pizza turn very slowly (motion on only) */
+@keyframes idleTurn { to { transform: rotate(360deg); } }
+html[data-motion="on"] .plate .board, html[data-motion="on"] .spin img { animation: idleTurn 90s linear infinite; }
 .spin img:not([src]) { visibility: hidden; }
 .spin.under { z-index: 0; } .spin:not(.under) { z-index: 1; }
 .chip { position: absolute; inset-block-end: 9%; inset-inline-start: 2%; z-index: 3; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px;
@@ -119,6 +122,8 @@ html[data-motion="off"] .pz-name.swap span { animation: fadein .3s linear both; 
 .oven-still { position: absolute; inset: 0; z-index: 1; opacity: 0; transition: opacity .2s ease-out; }
 .oven-still.on { opacity: 1; }
 .oven-cv { display: block; }
+.oven-loop { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1; opacity: 0; transition: opacity .35s ease-out; pointer-events: none; }
+.oven-loop.on { opacity: 1; }
 .oven-grad { z-index: 2; position: absolute; inset: 0 auto 0 0; width: 62%; background: linear-gradient(to right, rgba(28, 25, 23, .95) 0%, rgba(28, 25, 23, .92) 52%, rgba(28, 25, 23, 0) 100%); }
 .oven-load { z-index: 3; position: absolute; inset-inline: 0; bottom: 0; height: 2px; background: rgba(244, 238, 228, .08); transition: opacity .4s; }
 .oven-load i { display: block; height: 100%; width: 0; background: var(--crust); }
@@ -138,7 +143,7 @@ html[data-motion="off"] .pz-name.swap span { animation: fadein .3s linear both; 
 .facts li.on h3 { color: var(--flour); } .facts li.on p { color: #DCD4C8; }
 html[data-motion="off"] .oven { height: auto; }
 html[data-motion="off"] .oven-stage { position: relative; height: auto; min-height: 100svh; }
-html[data-motion="off"] .oven-cv, html[data-motion="off"] .oven-load { display: none; }
+html[data-motion="off"] .oven-cv, html[data-motion="off"] .oven-load, html[data-motion="off"] .oven-loop { display: none; }
 html[data-motion="off"] .facts li .fn { background: var(--crust); border-color: var(--crust); color: var(--charcoal); }
 html[data-motion="off"] .facts h3 { color: var(--flour); } html[data-motion="off"] .facts p { color: #DCD4C8; }
 html[data-motion="on"] .oven-still img { animation: none; }
@@ -280,7 +285,7 @@ html[data-motion="off"] .drawer[open], html[data-motion="off"] .pdlg[open] { ani
   .hero-actions .pill { width: 100%; }
   .ctrls { margin-top: 24px; justify-content: space-between; }
   .oven-grad { inset: auto 0 0 0; width: 100%; height: 62%; background: linear-gradient(to top, rgba(28, 25, 23, 1) 0%, rgba(28, 25, 23, .97) 62%, rgba(28, 25, 23, 0) 100%); }
-  .oven-still img, .oven-cv { height: 52%; bottom: auto; }
+  .oven-still img, .oven-cv, .oven-loop { height: 52%; bottom: auto; }
   .oven-text { left: var(--gut); right: var(--gut); top: auto; bottom: 28px; transform: none; width: auto; }
   .oven-text .lead { font-size: 15px; margin-top: 8px; }
   .facts { margin-top: 16px; gap: 12px; }
