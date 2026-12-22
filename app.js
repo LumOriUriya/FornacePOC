@@ -51,7 +51,13 @@
     if (!motionOn()) { v.pause(); v.removeAttribute("src"); v.load(); return; }
     const s = vsrc(p);
     if (v.getAttribute("src") !== s) { v.src = s; v.preload = "auto"; }
-    v.muted = true; v.currentTime = 0;
+    else if (v.currentTime > 0) v.currentTime = 0;
+    v.muted = true; v._want = true; playReady(v);
+  }
+  // play() before the first frames are buffered fires "waiting" (a visible stall): start once the browser can play through
+  function playReady(v) {
+    if (!motionOn() || !v._want) return;
+    if (v.readyState < 3) { if (!v._wait) { v._wait = 1; v.addEventListener("canplay", () => { v._wait = 0; playReady(v); }, { once: true }); } return; }
     const pl = v.play(); if (pl) pl.catch(() => {});
   }
   document.querySelectorAll(".pzv").forEach((v) => v.addEventListener("playing", () => v.classList.add("on")));
@@ -108,7 +114,7 @@
         top.classList.add("under"); under.classList.remove("under");
         top.style.opacity = "0"; under.style.opacity = "1";
         [top, under] = [under, top];
-        const ov = under.querySelector("video"); if (ov) { ov.pause(); ov.classList.remove("on"); }
+        const ov = under.querySelector("video"); if (ov) { ov._want = false; ov.pause(); ov.classList.remove("on"); }
         busy = null;
       };
     };
@@ -144,7 +150,7 @@
   initSwitcher();
   document.addEventListener("motionchange", () => setVid(top, list[cur]));
   // play only while the hero is on screen
-  new IntersectionObserver((es) => es.forEach((e) => { const v = top.querySelector("video"); if (!v || !motionOn()) return; e.isIntersecting ? v.play().catch(() => {}) : v.pause(); })).observe($("stage"));
+  new IntersectionObserver((es) => es.forEach((e) => { const v = top.querySelector("video"); if (!v || !motionOn()) return; v._want = e.isIntersecting; e.isIntersecting ? playReady(v) : v.pause(); })).observe($("stage"));
   // warm the other pizzas once the page has loaded (decoded, so a switch never flashes)
   window.addEventListener("load", () => setTimeout(() => list.forEach((p) => { const im = new Image(); im.sizes = SIZES; im.srcset = `${src(p, 900)} 900w, ${src(p, 1780)} 1780w`; im.src = src(p, 900); im.decode && im.decode().catch(() => {}); }), 300));
 

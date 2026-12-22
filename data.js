@@ -51,5 +51,3 @@ window.MENU = [
   { slug: "gelato", sort: 22, category: "dolci", price: 26, available: true, name: L("Fior di latte gelato", "ג'לאטו פיור די לאטה", "Джелато фьор-ди-латте", "جيلاتو فيور دي لاتي"), note: L("Olive oil, sea salt", "שמן זית, מלח ים", "Оливковое масло, морская соль", "زيت زيتون، ملح بحري") },
 ];
 
-// Oven clip (k1): 121 frames, packed 8 per atlas (4 x 2). d = 1920x1080 frames, m = 1080x1080 square crops on the pizza.
-window.OVEN = { frames: 121, per: 8, cols: 4, d: [1920, 1080], m: [1080, 1080] };
