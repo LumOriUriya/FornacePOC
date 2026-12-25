@@ -84,7 +84,7 @@ bdi { unicode-bidi: isolate; }
 @keyframes idleTurn { to { transform: rotate(360deg); } }
 html[data-motion="on"] .plate .board, html[data-motion="on"] .spin img { animation: idleTurn 90s linear infinite; }
 .spin img:not([src]) { visibility: hidden; }
-/* living pizza (2026-12-20): a AI video loop of the whole board, the board's size (1970/1780 of the disc), round mask, fades in once it plays */
+/* living pizza (2026-12-20): a looping video of the whole board, the board's size (1970/1780 of the disc), round mask, fades in once it plays */
 .pzv { position: absolute; width: 110.68%; height: 110.68%; left: -5.34%; top: -5.34%; max-width: none; border-radius: 50%; object-fit: cover; pointer-events: none;
   -webkit-mask-image: radial-gradient(closest-side, #000 95.5%, transparent 100%); mask-image: radial-gradient(closest-side, #000 95.5%, transparent 100%);
   opacity: 0; transition: opacity .5s var(--ease); }

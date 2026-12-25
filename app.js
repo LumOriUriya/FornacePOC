@@ -42,7 +42,7 @@
   const spinA = $("spinA"), spinB = $("spinB");
   let top = spinA, under = spinB;            // top = the pizza on show
   function setImg(img, p) { img.srcset = `${src(p, 900)} 900w, ${src(p, 1780)} 1780w`; img.sizes = SIZES; img.src = src(p, 900); img.alt = ""; }
-  // living pizza: each disc layer carries a AI video loop of its pizza (film/pzN-d|m.mp4), shown only once it plays, never with motion off
+  // living pizza: each disc layer carries a looping video of its pizza (film/pzN-d|m.mp4), shown only once it plays, never with motion off
   const phone = matchMedia("(max-width: 860px)");
   const vsrc = (p) => `film/pz${p.img || 1}-${phone.matches ? "m" : "d"}.mp4`;
   function setVid(layer, p) {
